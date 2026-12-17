@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qiskit-ojanvu"
+version = "0.1.0"
+description = "Official Qiskit BackendV2 provider for Ojanvu Planck 2 room-temperature optical quantum processors."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [
+    {name = "Ojanvu Quantum Labs", email = "hello@ojanvu.com"}
+]
+keywords = [
+    "qiskit",
+    "quantum-computing",
+    "qiskit-provider",
+    "ojanvu",
+    "planck-2",
+    "openqasm",
+    "optical-quantum-computing",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "qiskit>=2.0.0",
+    "requests>=2.28.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "build>=1.0.0",
+    "twine>=4.0.0",
+]
+
+[project.urls]
+Homepage = "https://www.ojanvu.com"
+Documentation = "https://cloud.ojanvu.com"
+Repository = "https://github.com/ojanvuquantumlabs/qiskit-ojanvu"
+Issues = "https://github.com/ojanvuquantumlabs/qiskit-ojanvu/issues"
+
+[tool.setuptools.packages.find]
+include = ["qiskit_ojanvu*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
