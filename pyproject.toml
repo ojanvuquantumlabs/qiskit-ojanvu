@@ -36,7 +36,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Physics",
 ]
 dependencies = [
-    "qiskit>=2.0.0",
+    "qiskit>=2.0,<3",
     "requests>=2.28.0",
 ]
 
