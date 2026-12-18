@@ -1,5 +1,7 @@
 # qiskit-ojanvu
 
+[![Qiskit Ecosystem](https://qisk.it/e-42aecabf)](https://qisk.it/e)
+
 Official **Qiskit SDK v2.0+ (`BackendV2`)** provider for **Ojanvu Planck 2** room-temperature 336-qubit optical quantum processors via [Ojanvu Quantum Cloud](https://cloud.ojanvu.com).
 
 If you already write quantum circuits in Qiskit, you do not need to learn a new SDK. Change two lines to run your circuits on live Ojanvu Planck 2 hardware with full support for `transpile`, automatic batching, `BackendSamplerV2`, `BackendEstimatorV2`, and public SHA-256 verification receipts.
