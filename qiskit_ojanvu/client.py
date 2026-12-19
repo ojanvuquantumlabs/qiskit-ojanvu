@@ -122,3 +122,20 @@ class OjanvuAPIClient:
 
     def cancel_job(self, job_id: str) -> Dict[str, Any]:
         return self._request("DELETE", f"/v1/jobs/{job_id}")
+
+    def analyze(
+        self,
+        circuit_qasm: str,
+        shots: int = 1024,
+        include_ideal: bool = False,
+    ) -> Dict[str, Any]:
+        return self._request(
+            "POST",
+            "/v1/analyze",
+            json_body={
+                "type": "circuit",
+                "circuit": circuit_qasm,
+                "shots": int(shots),
+                "include_ideal": bool(include_ideal),
+            },
+        )

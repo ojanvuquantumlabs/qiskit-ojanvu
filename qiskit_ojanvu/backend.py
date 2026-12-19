@@ -143,6 +143,24 @@ class OjanvuBackend(BackendV2):
     def _default_options(cls) -> Options:
         return Options(shots=1024, memory=False)
 
+    def analyze(
+        self,
+        circuit: QuantumCircuit,
+        shots: Optional[int] = None,
+        include_ideal: bool = False,
+    ) -> Dict[str, Any]:
+        """
+        Zero-credit, sub-50 ms Pre-Flight Hardware Analysis for a Qiskit QuantumCircuit
+        on Ojanvu Planck 2 (POST /v1/analyze). Returns feasibility, execution regime,
+        cut/gamma overhead, white-box compiler trace, and optional ideal probabilities.
+        """
+        qasm_str, _, _ = circuit_to_qasm2(circuit)
+        return self._client.analyze(
+            circuit_qasm=qasm_str,
+            shots=int(shots if shots is not None else self.options.shots),
+            include_ideal=bool(include_ideal),
+        )
+
     def run(
         self,
         run_input: Union[QuantumCircuit, Sequence[QuantumCircuit]],
