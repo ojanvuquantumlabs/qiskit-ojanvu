@@ -97,11 +97,13 @@ class OjanvuAPIClient:
         shots: int = 1024,
         name: Optional[str] = None,
         device_id: Optional[str] = None,
+        allow_fallback: bool = True,
     ) -> Dict[str, Any]:
         payload: Dict[str, Any] = {
             "circuit": circuit_qasm,
             "shots": int(shots),
             "name": name or "qiskit-ojanvu-job",
+            "allow_fallback": bool(allow_fallback),
         }
         if device_id:
             payload["device_id"] = device_id
@@ -111,8 +113,14 @@ class OjanvuAPIClient:
         self,
         jobs: List[Dict[str, Any]],
         device_id: Optional[str] = None,
+        allow_fallback: bool = True,
+        pack: bool = True,
     ) -> Dict[str, Any]:
-        payload: Dict[str, Any] = {"jobs": jobs}
+        payload: Dict[str, Any] = {
+            "jobs": jobs,
+            "allow_fallback": bool(allow_fallback),
+            "pack": bool(pack),
+        }
         if device_id:
             payload["device_id"] = device_id
         return self._request("POST", "/v1/jobs/batch", json_body=payload)

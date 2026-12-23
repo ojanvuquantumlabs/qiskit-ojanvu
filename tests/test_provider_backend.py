@@ -32,7 +32,7 @@ class _StubClient:
             }
         ]
 
-    def submit_job(self, circuit_qasm, shots=1024, name=None, device_id=None):
+    def submit_job(self, circuit_qasm, shots=1024, name=None, device_id=None, allow_fallback=True):
         jid = f"oj_job_unit_{len(self._jobs) + 1:04d}"
         self.submitted_single.append((circuit_qasm, shots, name, device_id))
         # Deterministic Bell-like counts for testing Result / SamplerV2 / EstimatorV2
@@ -48,7 +48,7 @@ class _StubClient:
         }
         return {"job_id": jid, "status": "QUEUED"}
 
-    def submit_batch(self, jobs, device_id=None):
+    def submit_batch(self, jobs, device_id=None, allow_fallback=True, pack=True):
         self.submitted_batches.append((jobs, device_id))
         out = []
         for idx, item in enumerate(jobs):

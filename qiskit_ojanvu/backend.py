@@ -7,19 +7,31 @@ from typing import Any, Dict, List, Optional, Sequence, Union
 from qiskit import QuantumCircuit
 from qiskit.circuit import Measure, Parameter
 from qiskit.circuit.library import (
+    CCXGate,
+    CHGate,
     CPhaseGate,
+    CRXGate,
+    CRYGate,
     CRZGate,
+    CSwapGate,
     CXGate,
+    CYGate,
     CZGate,
+    ECRGate,
     HGate,
     IGate,
+    iSwapGate,
     PhaseGate,
     RXGate,
+    RXXGate,
     RYGate,
+    RYYGate,
     RZGate,
+    RZXGate,
     RZZGate,
     SdgGate,
     SGate,
+    SwapGate,
     SXdgGate,
     SXGate,
     TdgGate,
@@ -37,7 +49,7 @@ from .job import OjanvuJob
 from .qasm_utils import circuit_to_qasm2
 from .version import __version__
 
-_MAX_BATCH_SIZE = 20
+_MAX_BATCH_SIZE = 100
 
 
 def _build_planck2_target(num_qubits: int) -> Target:
@@ -76,13 +88,25 @@ def _build_planck2_target(num_qubits: int) -> Target:
     ):
         target.add_instruction(gate, properties=None)
 
-    # 2-qubit entangling gates (all-to-all optical connectivity)
+    # 2-qubit and 3-qubit entangling gates (all-to-all optical connectivity)
     for gate2 in (
         CXGate(),
+        CYGate(),
         CZGate(),
+        CHGate(),
+        SwapGate(),
+        iSwapGate(),
+        ECRGate(),
         RZZGate(theta),
+        RXXGate(theta),
+        RYYGate(theta),
+        RZXGate(theta),
         CPhaseGate(lam),
+        CRXGate(theta),
+        CRYGate(theta),
         CRZGate(lam),
+        CCXGate(),
+        CSwapGate(),
     ):
         target.add_instruction(gate2, properties=None)
 
@@ -108,7 +132,7 @@ class OjanvuBackend(BackendV2):
     ) -> None:
         dev_name = str(device_info.get("name") or device_info.get("id") or "planck2")
         dev_model = str(device_info.get("device_model") or "Planck 2")
-        num_qubits = int(device_info.get("max_qubits") or device_info.get("qubits") or 336)
+        num_qubits = int(device_info.get("max_qubits") or device_info.get("qubits") or 2571)
 
         super().__init__(
             provider=provider,
@@ -141,7 +165,7 @@ class OjanvuBackend(BackendV2):
 
     @classmethod
     def _default_options(cls) -> Options:
-        return Options(shots=1024, memory=False)
+        return Options(shots=1024, memory=False, allow_fallback=True)
 
     def analyze(
         self,
@@ -185,6 +209,7 @@ class OjanvuBackend(BackendV2):
 
         shots = int(options.get("shots", self.options.shots))
         memory = bool(options.get("memory", self.options.memory))
+        allow_fallback = bool(options.get("allow_fallback", self.options.allow_fallback))
 
         serialized: List[Dict[str, Any]] = []
         circuit_metadata: List[Dict[str, Any]] = []
@@ -217,13 +242,18 @@ class OjanvuBackend(BackendV2):
                 shots=shots,
                 name=serialized[0]["name"],
                 device_id=self._device_id,
+                allow_fallback=allow_fallback,
             )
             job_ids.append(str(resp.get("job_id") or resp.get("id")))
         else:
-            # Chunk into batches of <= 20 circuits per POST /v1/jobs/batch call
+            # Chunk into batches of <= 100 circuits per POST /v1/jobs/batch call
             for start in range(0, len(serialized), _MAX_BATCH_SIZE):
                 chunk = serialized[start : start + _MAX_BATCH_SIZE]
-                b_resp = self._client.submit_batch(jobs=chunk, device_id=self._device_id)
+                b_resp = self._client.submit_batch(
+                    jobs=chunk,
+                    device_id=self._device_id,
+                    allow_fallback=allow_fallback,
+                )
                 if batch_id is None and b_resp.get("batch_id"):
                     batch_id = str(b_resp["batch_id"])
                 for item in (b_resp.get("results") or b_resp.get("jobs") or []):
